@@ -1,0 +1,454 @@
+Internet Engineering Task Force (IETF)                      B. Customs
+Request for Comments: 9891                                   I. Portman
+Category: Informational                     Department of Digital Trade
+ISSN: 2070-1721                                           1 April 2026
+
+
+          The Tariff Header Field for the Hypertext Transfer Protocol
+
+Abstract
+
+   This document defines the "Tariff" header field for HTTP, enabling
+   origin servers to levy digital surcharges on HTTP responses based on
+   the geographic or administrative origin of the request.  This
+   mechanism is intended to restore fairness to international data
+   exchange by ensuring that no nation achieves an unfair surplus in
+   its HTTP transaction balance.
+
+Status of This Memo
+
+   This document is not an Internet Standards Track specification; it is
+   published for informational purposes, ideally before any world leader
+   reads it and thinks it is a good idea.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . .  2
+   2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . .  3
+   3.  The Digital Trade Deficit Problem . . . . . . . . . . . . .  3
+   4.  The Tariff Header Field  . . . . . . . . . . . . . . . . .  4
+   5.  Tariff Calculation  . . . . . . . . . . . . . . . . . . . .  5
+   6.  New Status Codes  . . . . . . . . . . . . . . . . . . . . .  6
+   7.  Retaliatory Tariffs . . . . . . . . . . . . . . . . . . . .  7
+   8.  Exemptions and Negotiations . . . . . . . . . . . . . . . .  8
+   9.  Security Considerations . . . . . . . . . . . . . . . . . .  9
+  10.  IANA Considerations . . . . . . . . . . . . . . . . . . . .  9
+  11.  References  . . . . . . . . . . . . . . . . . . . . . . . . 10
+  12.  Acknowledgements  . . . . . . . . . . . . . . . . . . . . . 10
+  Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . 10
+
+1.  Introduction
+
+   The Internet was designed as a free and open network for the
+   unrestricted exchange of data between autonomous systems, without
+   regard for national borders.  This was, in retrospect, a tremendous
+   oversight.
+
+   For decades, certain nations have enjoyed a massive digital trade
+   surplus, exporting far more bytes than they import, while others
+   have been flooded with foreign content — much of it unsolicited
+   cat videos — devastating domestic meme production industries.
+
+   Consider: a single request for a 47-byte JSON API endpoint in
+   one country may return a 14-megabyte response from a server in
+   another.  This 297,871% data deficit is, frankly, not a deal
+   anyone should be proud of.
+
+   This document introduces the "Tariff" HTTP header field, which
+   allows origin servers and intermediaries to impose surcharges on
+   cross-border HTTP transactions, finally bringing the principles
+   of protectionist trade policy to the one domain where they were
+   previously, and regrettably, absent.
+
+2.  Terminology
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY",
+   and "OPTIONAL" in this document are to be interpreted as described
+   in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in
+   all capitals, as in this document.  The phrase "BELIEVE ME" is used
+   to indicate absolute certainty despite a complete absence of
+   supporting evidence.
+
+   Additional terminology:
+
+   Digital Trade Deficit:  A condition in which a nation imports more
+      bytes than it exports.  This is always bad, BELIEVE ME.
+
+   Byte Tariff:  A surcharge, expressed in additional padding bytes,
+      applied to HTTP responses crossing a jurisdictional boundary.
+
+   Tariff Wall:  A proxy server deployed at a national boundary that
+      enforces tariff policy.  Also known as a "Great Firewall" in
+      some implementations (prior art exists).
+
+   Reciprocal Tariff:  A retaliatory tariff imposed in response to
+      a tariff, imposed in response to a tariff, imposed in response
+      to a tariff.  See Section 7.
+
+   Trade Deal:  A bilateral agreement to reduce tariffs.  Often
+      announced prematurely.  See Section 8.
+
+3.  The Digital Trade Deficit Problem
+
+   Studies conducted by the authors (during lunch) have conclusively
+   shown that the global exchange of HTTP messages is deeply unfair.
+   Certain nations are "dumping" enormous quantities of subsidized
+   bytes onto the global Internet, undercutting domestic byte
+   producers who simply cannot compete.
+
+   Furthermore, many responses arrive with suspiciously low
+   Content-Length values but contain an outsized economic impact,
+   suggesting the use of advanced compression as a form of currency
+   manipulation.
+
+   The traditional approach of adding more bureaucracy to solve a
+   non-existent problem has been adapted for the Internet age through
+   the mechanism described in this document.
+
+3.1.  Worked Example
+
+   Consider the following HTTP exchange between a client in Country A
+   and a server in Country B:
+
+      GET /api/v1/widgets HTTP/1.1
+      Host: api.country-b.example
+      Accept: application/json
+      Geo-Origin: country-a
+
+   Without tariff enforcement, the server responds freely:
+
+      HTTP/1.1 200 OK
+      Content-Type: application/json
+      Content-Length: 1048576
+
+      [1,048,576 bytes of widget data]
+
+   Country A has just imported over one megabyte of foreign data
+   without any reciprocal data export.  This aggression will not
+   stand.
+
+4.  The Tariff Header Field
+
+   The "Tariff" header field is defined as a Structured Field
+   [RFC8941] of type Dictionary, with the following parameters:
+
+      Tariff = rate *( ";" parameter )
+
+   Where:
+
+      rate:       A percentage surcharge applied to the Content-Length
+                  of the response, expressed as an sf-integer.
+
+      origin:     The ISO 3166-1 alpha-2 country code to which this
+                  tariff applies, or "*" for universal tariffs.
+
+      reason:     A human-readable justification for the tariff.
+                  This field is OPTIONAL but RECOMMENDED, as tariffs
+                  without reasons are considered gauche.  Common
+                  values include "national-security", "unfair-trade",
+                  "they-started-it", and "vibes".
+
+      effective:  An sf-date indicating when the tariff takes effect.
+                  This date MAY be changed without notice.  In fact,
+                  it SHOULD be changed without notice to keep trading
+                  partners on their toes.
+
+      paused:     An sf-boolean indicating the tariff has been
+                  temporarily suspended.  This field MAY oscillate
+                  between true and false at any frequency up to and
+                  including the Nyquist rate of international trade
+                  negotiations.
+
+   Example:
+
+      Tariff: rate=25; origin="CN"; reason="unfair-trade"
+      Tariff: rate=10; origin="*"; reason="national-security"
+      Tariff: rate=145; origin="CN"; reason="they-started-it";
+              paused=?1; effective=@1735689600
+
+   The surcharge MUST be applied by padding the response body with
+   additional octets equal to (Content-Length * rate / 100), using
+   the US-ASCII representation of the dollar sign ($) as the padding
+   byte (0x24), as this is both thematically appropriate and ensures
+   the tariff revenue is denominated in the correct currency.
+
+4.1.  Tariff Stacking
+
+   Multiple Tariff header fields MAY appear in a single response.
+   When multiple tariffs apply to the same request, they MUST be
+   applied multiplicatively, not additively, because that makes the
+   numbers bigger.
+
+   For example, a 25% general tariff and a 145% country-specific
+   tariff results in a combined tariff of:
+
+      (1.25 * 2.45 - 1) * 100 = 206.25%
+
+   Implementers should be aware that sufficiently stacked tariffs
+   may cause the padding to exceed the original content in size,
+   sometimes by several orders of magnitude.  This is working as
+   intended.
+
+5.  Tariff Calculation
+
+   The tariff surcharge is calculated as follows:
+
+      surcharge_bytes = ceil(Content-Length * (rate / 100))
+
+      total_response  = original_body + surcharge_bytes
+
+   The Content-Length header in the response MUST be updated to
+   reflect the total response size including tariff padding.  The
+   original content length MUST be preserved in a new header field:
+
+      Pre-Tariff-Content-Length: 1048576
+
+   This allows the client to determine how much of the response is
+   actual content and how much is tariff.  In practice, clients will
+   find this ratio increasingly depressing.
+
+5.1.  Tariff Revenue Collection
+
+   The additional bytes transmitted as tariff padding are collected
+   by intermediate Tariff Wall proxies.  These bytes are deposited
+   into a national Digital Tariff Reserve, where they are stored in
+   /dev/null for safekeeping.
+
+   The authors wish to emphasize that the tariff revenue is
+   definitely being used to fund domestic infrastructure and is
+   absolutely not simply being discarded.
+
+6.  New Status Codes
+
+   This document registers the following HTTP status codes:
+
+   418 I'm a Tariff
+      The server refuses to process the request because the client's
+      country of origin has been tariffed into oblivion.  Note: this
+      code was previously reserved for teapots [RFC2324] but has been
+      reassigned, as tariffs are now considered a higher national
+      priority than tea.
+
+      Implementers SHOULD return the following response body:
+
+         {"error": "Your bytes are not welcome here.
+                    We're making our own bytes now.
+                    They're tremendous bytes."}
+
+   402 Payment Required
+      This status code, dormant since HTTP/1.1 was published, has
+      finally found its true purpose.  It MUST be returned when the
+      client has not included sufficient tariff pre-payment.  The
+      response SHOULD include a "Tariff-Invoice" header field with
+      a URL pointing to a payment portal that accepts only
+      cryptocurrency minted by the tariffing nation.
+
+   409 Trade Conflict
+      Returned when the client and server are engaged in reciprocal
+      tariff escalation (see Section 7) and the negotiation state
+      machine has entered a deadlock.  Clients receiving this status
+      SHOULD wait an unpredictable amount of time before retrying,
+      as this mirrors real-world trade negotiation dynamics.
+
+   507 Insufficient Storage (Tariff Variant)
+      The server is unable to store the tariff padding required by
+      the current tariff rate.  This may occur when tariff rates
+      exceed 1000%, causing the padding to exceed available disk
+      space.  This was previously considered a theoretical concern.
+
+7.  Retaliatory Tariffs
+
+   When a server receives a response that includes a Tariff header
+   targeting its own country, it MAY impose a retaliatory tariff on
+   subsequent responses to that origin.  This is signaled using the
+   "Retaliatory-Tariff" header field:
+
+      Retaliatory-Tariff: rate=25; origin="US";
+                          reason="you-started-it";
+                          in-response-to="their-tariff-id-12345"
+
+   Retaliatory tariffs MAY themselves trigger further retaliation,
+   creating a recursive tariff escalation.  Implementations MUST
+   set a maximum recursion depth to prevent a tariff stack overflow.
+   The RECOMMENDED maximum depth is 10, though in practice most
+   economies collapse well before this limit is reached.
+
+7.1.  The Tariff Escalation State Machine
+
+   The lifecycle of a tariff negotiation follows this state machine:
+
+      PEACE --[announcement]--> THREATENED
+      THREATENED --[90 days]--> IMPOSED
+      IMPOSED --[retaliation]--> ESCALATION
+      ESCALATION --[phone call]--> PAUSED
+      PAUSED --[social media post]--> ESCALATION
+      PAUSED --[30 days]--> IMPOSED
+      ESCALATION --[stock market crash]--> NEGOTIATING
+      NEGOTIATING --[premature announcement]--> DEAL_IMMINENT
+      DEAL_IMMINENT --[24 hours]--> ESCALATION
+      NEGOTIATING --[actual agreement]--> PAUSED
+
+   Implementers will note the absence of a terminal state.  This is
+   by design.
+
+8.  Exemptions and Negotiations
+
+   Certain HTTP transactions MAY be exempt from tariffs:
+
+   a)  Requests with a User-Agent string containing "Googlebot" or
+       similar crawlers, as no nation has yet found a way to tariff
+       a search engine without immediately regretting it.
+
+   b)  Responses with Content-Type: text/html containing the string
+       "Subscribe to our newsletter", as these are already considered
+       a form of punishment.
+
+   c)  DNS queries, as tariffing DNS would break the Internet, and
+       that is a different RFC entirely.
+
+   d)  Requests originating from countries that have agreed to a
+       bilateral "Trade-Deal" as indicated by the presence of a
+       valid "Trade-Deal-Token" header.  These tokens MUST be
+       renegotiated every 90 days and MAY be revoked at 3 AM via
+       social media post.
+
+8.1.  The NEGOTIATE Method
+
+   This document defines a new HTTP method, NEGOTIATE, which allows
+   clients and servers to attempt tariff reduction:
+
+      NEGOTIATE /tariffs HTTP/1.1
+      Host: trade.country-b.example
+      Offer: rate=10; origin="*"
+      Leverage: "we-have-rare-earth-minerals"
+      Deadline: "we-mean-it-this-time"
+
+   The server MAY respond with:
+
+      HTTP/1.1 102 Processing
+
+   ...indefinitely.
+
+9.  Security Considerations
+
+   The Tariff header field introduces several security concerns:
+
+   a)  Tariff Evasion:  Clients may attempt to forge their geographic
+       origin using VPNs or proxy servers to avoid tariffs.  This is
+       the digital equivalent of rerouting shipments through a third
+       country and relabeling them.  It is equally effective.
+
+   b)  Tariff Injection:  A man-in-the-middle attacker could insert
+       spurious Tariff headers to disrupt trade between two nations.
+       This is indistinguishable from normal tariff policy and
+       therefore difficult to detect.
+
+   c)  Denial of Service:  A sufficiently high tariff rate (e.g.,
+       9999%) would cause response padding to consume all available
+       bandwidth, effectively performing a denial-of-service attack.
+       This is indistinguishable from the economic effects of a
+       sufficiently high real-world tariff and is therefore also
+       difficult to detect.
+
+   d)  Supply Chain Attacks:  In a microservices architecture, a
+       single API call may traverse multiple national boundaries,
+       accumulating tariffs at each hop.  A 200 OK for a price
+       lookup could, after tariff padding, exceed the GDP of a
+       small nation in bandwidth costs.
+
+   e)  Cryptographic Tariffs:  The use of TLS encryption makes it
+       difficult for Tariff Wall proxies to inspect the country of
+       origin of encrypted content.  Some jurisdictions have proposed
+       mandatory TLS key escrow to facilitate tariff collection.
+       This proposal was last seen being laughed out of the IETF.
+
+10.  IANA Considerations
+
+   IANA is requested to register the following:
+
+   a)  The "Tariff" HTTP header field in the Hypertext Transfer
+       Protocol (HTTP) Field Name Registry.
+
+   b)  The "Retaliatory-Tariff" HTTP header field.
+
+   c)  The "Pre-Tariff-Content-Length" HTTP header field.
+
+   d)  The "Trade-Deal-Token" HTTP header field.
+
+   e)  HTTP status codes 418 (reassigned) and 409.
+
+   f)  The NEGOTIATE HTTP method.
+
+   g)  A new "Digital Tariff Schedule" registry, organized by
+       country code, which is expected to require frequent updates.
+       IANA staff are advised to clear their calendars.
+
+   h)  A "Tariff Reason" sub-registry with initial values:
+       "national-security", "unfair-trade", "they-started-it",
+       "vibes", "tuesday", and "why-not".
+
+11.  References
+
+11.1.  Normative References
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119, March 1997.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in
+              RFC 2119 Key Words", BCP 14, RFC 8174, May 2017.
+
+   [RFC8941]  Nottingham, M. and P-H. Kamp, "Structured Field
+              Values for HTTP", RFC 8941, February 2021.
+
+11.2.  Informative References
+
+   [RFC2324]  Masinter, L., "Hyper Text Coffee Pot Control Protocol
+              (HTCPCP/1.0)", RFC 2324, 1 April 1998.
+
+   [SMOOT-HAWLEY]
+              United States Congress, "Tariff Act of 1930", Public
+              Law 71-361, June 1930.  (Widely considered one of
+              history's great economic own-goals.)
+
+   [TRADE-WARS]
+              Various, "Global Trade Policy 2018-2026", passim.
+              (A serialized work of speculative fiction that
+              unfortunately turned out to be non-fiction.)
+
+12.  Acknowledgements
+
+   The authors wish to thank the global trade policy environment of
+   2025-2026 for making this RFC feel less like satire and more like
+   a design document.
+
+   Thanks also to the HTTP Working Group, who upon reviewing this
+   draft said, "Please tell us this is a joke," to which the authors
+   could only respond with a 102 Processing.
+
+   Special recognition goes to the concept of "reciprocal tariffs,"
+   without which the recursive escalation model in Section 7 would
+   have seemed implausible.
+
+Authors' Addresses
+
+   Beau Customs
+   Department of Digital Trade
+   1 Infinite Tariff Loop
+   Washington, DC  20500
+   United States of America
+
+   Email: b.customs@digital-trade.example
+
+   Ida Portman
+   Department of Digital Trade
+   Port 443, Gateway Avenue
+   Geneva, 1211
+   Switzerland
+
+   Email: i.portman@digital-trade.example
